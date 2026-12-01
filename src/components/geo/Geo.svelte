@@ -24,8 +24,8 @@
     view?: LngLat;
     zoom?: number;
     interactive?: boolean;
-    onselect?: (marker: Marker) => void;
-    onhover?: (marker: Marker | null) => void;
+    onselect?: (event: PointerEvent, marker: Marker) => void;
+    onhover?: (event: MouseEvent, marker: Marker, isEnter: boolean) => void;
   }
 
   const {
@@ -59,8 +59,6 @@
       .split(",")
       .map(font => font.trim().replace(/^['"]|['"]$/g, ""));
 
-    console.log(font);
-
     const buildStyle = () => getStyleSpec(resolvePaletteAsRGBA(node), font);
 
     let map: maplibregl.Map | undefined;
@@ -69,7 +67,8 @@
 
     // Wait for fonts
     document.fonts.ready.then(() => {
-      if (destroyed) return;
+      if (destroyed)
+        return;
 
       const m = new maplibregl.Map({
         container: node,
@@ -105,15 +104,13 @@
         el.className = "geo-marker cursor-pointer";
         el.title = marker.title;
         el.setAttribute("aria-label", marker.title);
-        el.addEventListener("click", () => {
-          onselect?.(marker);
-        });
-        el.addEventListener("mouseenter", () => {
-          onhover?.(marker);
-        });
-        el.addEventListener("mouseleave", () => {
-          onhover?.(null);
-        });
+
+        if (onselect)
+          el.addEventListener("click", event => onselect(event, marker));
+        if (onhover) {
+          el.addEventListener("mouseenter", event => onhover(event, marker, true));
+          el.addEventListener("mouseleave", event => onhover(event, marker, false));
+        }
         new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([marker.lng, marker.lat]).addTo(m);
       }
 
@@ -156,7 +153,7 @@
     border-radius: 50%;
     border: 2px solid var(--color-one-front);
 
-    &:hover {
+    &:hover, &:focus {
       background: rgb(from var(--color-two) r g b / 75%);
       border: 2px solid var(--color-two-front);
     }
@@ -171,12 +168,12 @@
     mask-repeat: no-repeat;
     mask-position: 50%;
   }
-  
+
   :global(.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon) {
     background-image: none;
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'%3E%3C!-- Icon from Material Design Icons by Pictogrammers - https://github.com/Templarian/MaterialDesign/blob/master/LICENSE --%3E%3Cpath fill='currentColor' d='M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z'/%3E%3C/svg%3E");
   }
-  
+
   :global(.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon) {
     background-image: none;
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'%3E%3C!-- Icon from Material Design Icons by Pictogrammers - https://github.com/Templarian/MaterialDesign/blob/master/LICENSE --%3E%3Cpath fill='currentColor' d='M19 13H5v-2h14z'/%3E%3C/svg%3E");

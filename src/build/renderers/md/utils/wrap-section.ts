@@ -64,51 +64,70 @@ export function wrapSectionHandlerExtractYaml(children: ElementContent[]): Eleme
   return h("section", properties, ...children);
 }
 
+const HEADING_RE = /^h([2-6])$/;
+
+function getHeadingLevel(node: ElementContent): number | null {
+  if (node.type !== "element") return null;
+  const match = HEADING_RE.exec(node.tagName);
+  return match ? Number(match[1]) : null;
+}
+
 /**
- * A helper function that groups content by sections based on `<h2>` headings.
+ * A helper function that groups content by nested sections based on `<h2>`–`<h6>` headings.
  *
- * Content will be treated as top-level content and not wrapped in a section.
- * - before the first <h2>
- * - between <hr> and the next <h2>
- * 
+ * Content will be treated as top-level content and not wrapped in a section:
+ * - before the first heading (`<h2>`–`<h6>`)
+ * - between `<hr>` and the next heading (`<h2>`–`<h6>`)
+ *
  * @param tree The root node to process.
  * @param wrapSectionHandler The function to use for wrapping sections.
- * @returns An array of nodes containing the wrapped sections.
+ * @returns The root node with wrapped sections.
  */
 export function wrapSection(
   tree: Root,
   wrapSectionHandler: (children: ElementContent[]) => Element = wrapSectionHandlerDefault,
 ) {
-  let allSections: ElementContent[] = [];
-  let currentSectionChildren: ElementContent[] | null = null;
+  const allSections: ElementContent[] = [];
+  const stack: { level: number; children: ElementContent[] }[] = [];
 
-  function concludeCurrentSection() {
-    if (currentSectionChildren && currentSectionChildren.length > 0) {
-      const currentSection = wrapSectionHandler(currentSectionChildren);
+  function concludeTopSection() {
+    const frame = stack.pop();
+    if (!frame || frame.children.length === 0) return;
+
+    const currentSection = wrapSectionHandler(frame.children);
+    if (stack.length > 0) {
+      stack[stack.length - 1].children.push(currentSection);
+    } else {
       allSections.push(currentSection);
     }
   }
 
-  for (const child of tree.children as ElementContent[]) {
-    if (child.type === "element" && child.tagName === "h2") {
-      concludeCurrentSection();
-      currentSectionChildren = [child];
-    } else if (child.type === "element" && child.tagName === "hr") {
-      // Conclude the current section and force following content to be trailing top-level content or a new section
-      concludeCurrentSection();
-      currentSectionChildren = null;
-      allSections.push(child);
-    } else if (currentSectionChildren === null) {
-      // Use top-level content if there's no current section being built
-      allSections.push(child);
-    } else {
-      currentSectionChildren.push(child);
+  function concludeAllSections() {
+    while (stack.length > 0) {
+      concludeTopSection();
     }
   }
 
-  if (currentSectionChildren && currentSectionChildren.length > 0) {
-    concludeCurrentSection();
+  for (const child of tree.children as ElementContent[]) {
+    const headingLevel = getHeadingLevel(child);
+    if (headingLevel !== null) {
+      while (stack.length > 0 && stack[stack.length - 1].level >= headingLevel) {
+        concludeTopSection();
+      }
+      stack.push({ level: headingLevel, children: [child] });
+    } else if (child.type === "element" && child.tagName === "hr") {
+      // Conclude all open sections and force following content to be trailing top-level content or a new section
+      concludeAllSections();
+      allSections.push(child);
+    } else if (stack.length === 0) {
+      // Use top-level content if there's no current section being built
+      allSections.push(child);
+    } else {
+      stack[stack.length - 1].children.push(child);
+    }
   }
+
+  concludeAllSections();
 
   tree.children = allSections;
   return tree;

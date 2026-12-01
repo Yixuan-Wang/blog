@@ -10,15 +10,24 @@
 
   let hovered = $state<Marker | null>(null);
 
-  function handleSelect(marker: Marker) {
+  function handleSelect(event: PointerEvent, marker: Marker) {
     const targetElement = document.getElementById(marker.id);
     if (targetElement) {
       targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      const detail = { data: marker, targetElement };
+      document.dispatchEvent(new CustomEvent("waypoint:select", { detail }));
     }
   }
 
-  function handleHover(marker: Marker | null) {
-    hovered = marker;
+  function handleHover(event: MouseEvent, marker: Marker, isEnter: boolean) {
+    hovered = isEnter ? marker : null;
+
+    const targetElement = document.getElementById(marker.id);
+    if (targetElement) {
+      const detail = { data: marker, targetElement };
+      document.dispatchEvent(new CustomEvent(isEnter ? "waypoint:focus" : "waypoint:unfocus", { detail }));
+    }
   }
 </script>
 

@@ -1,7 +1,9 @@
 import { toText } from "hast-util-to-text";
 import type { Root } from "hast";
 import type { Plugin } from "unified";
+import { visit } from "unist-util-visit";
 
+const HEADING_RE = /^h[2-6]$/;
 
 interface Waypoint {
   title: string;
@@ -14,15 +16,15 @@ const rehypeExtractWaypoint: Plugin<[], Root, Waypoint[]> = function (this: Plug
   function compiler(tree: Root) {
     const waypoints: Waypoint[] = [];
 
-    tree.children.forEach((child) => {
-      if (child.type !== "element") return;
-
-      if (child.tagName === "section" && child.properties.dataLat !== undefined && child.properties.dataLng !== undefined) {
-        const h2 = child.children.find(node => node.type === "element" && node.tagName === "h2"); 
-        const title = h2 ? toText(h2 as any).trim() : "";
-        const id = (h2 as any)?.properties?.id as string ?? "";
-        const lat = child.properties.dataLat;
-        const lng = child.properties.dataLng;
+    visit(tree, "element", (node) => {
+      if (node.tagName === "section" && node.properties.dataLat !== undefined && node.properties.dataLng !== undefined) {
+        const heading = node.children.find(
+          (child) => child.type === "element" && HEADING_RE.test(child.tagName),
+        );
+        const title = heading ? toText(heading as any).trim() : "";
+        const id = (heading as any)?.properties?.id as string ?? "";
+        const lat = node.properties.dataLat as number;
+        const lng = node.properties.dataLng as number;
         waypoints.push({ title, id, lat, lng });
       }
     });
