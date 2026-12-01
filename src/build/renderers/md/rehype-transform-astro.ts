@@ -10,12 +10,40 @@ const rehypeTransformAstro: Plugin<[], Root> = () => {
     visit(tree, "element", (node: Element) => {
       if (node.tagName === "style" || node.tagName === "script") {
         node.properties = node.properties ?? {};
-        node.properties["is:inline"] = true;
+        // Astro's runtime JSX renderer will escape, raw content needs
+        // to be concatenated via `set:html`.
+        const raw = node.children
+          .map((child) => (child.type === "text" ? (child as Text).value : ""))
+          .join("");
+        if (raw) {
+          node.properties["set:html"] = raw;
+          node.children = [];
+        }
       } else if (node.tagName === "component") {
         const component = kebabCaseToCamelCase(
           (node.properties?.is as string) ?? "fragment",
         );
         node.tagName = component;
+
+        // If a <component> has `escape` its children will be guaranteed to be escaped.
+        const escape = Object.hasOwn(node.properties ?? {}, "escape");
+        if (escape) {
+          delete node.properties.escape;
+        }
+
+        // If all children of a <component> are text nodes,
+        // we treat them as raw content.
+        if (
+          !escape &&
+          node.children.length > 0 &&
+          node.children.every((child) => child.type === "text")
+        ) {
+          node.properties = node.properties ?? {};
+          node.properties["set:html"] = node.children
+            .map((child) => (child as Text).value)
+            .join("");
+          node.children = [];
+        }
 
         if (node.properties?.is) {
           delete node.properties.is;
