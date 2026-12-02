@@ -9,6 +9,7 @@
 
 <script lang="ts">
   import * as maplibregl from "maplibre-gl";
+  import { SvelteMap } from "svelte/reactivity";
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url"; // Explictly specify the worker URL for Vite
   import { PALETTE_STYLE, registerPaletteProperties, resolvePaletteAsRGBA, getStyleSpec } from "./style";
   import "maplibre-gl/dist/maplibre-gl.css";
@@ -24,6 +25,8 @@
     view?: LngLat;
     zoom?: number;
     interactive?: boolean;
+    selectedId?: string | null;
+    hoveredId?: string | null;
     onselect?: (event: PointerEvent, marker: Marker) => void;
     onhover?: (event: MouseEvent, marker: Marker, isEnter: boolean) => void;
   }
@@ -34,6 +37,8 @@
     markers = [],
     zoom = 16,
     interactive = false,
+    selectedId = null,
+    hoveredId = null,
     onselect,
     onhover,
   }: Props = $props();
@@ -52,6 +57,29 @@
     ]
     : undefined));
 
+  let map: maplibregl.Map | undefined;
+  const markerElements = new SvelteMap<string, HTMLButtonElement>();
+
+  $effect(() => {
+    for (const [id, el] of markerElements) {
+      if (id === selectedId)
+        el.setAttribute("aria-current", "location");
+      else
+        el.removeAttribute("aria-current");
+      el.toggleAttribute("data-hover", id === hoveredId);
+    }
+  });
+
+  export function flyTo(lng: number, lat: number, minZoom = 15) {
+    if (!map)
+      return;
+    const options = { center: [lng, lat] as LngLat, zoom: Math.max(map.getZoom(), minZoom) };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      map.jumpTo(options);
+    else
+      map.flyTo({ ...options, speed: 2.5, curve: 1.1 });
+  }
+
   function createMap(node: HTMLElement) {
     registerPaletteProperties();
     const font = getComputedStyle(node)
@@ -61,7 +89,6 @@
 
     const buildStyle = () => getStyleSpec(resolvePaletteAsRGBA(node), font);
 
-    let map: maplibregl.Map | undefined;
     let observer: MutationObserver | undefined;
     let destroyed = false;
 
@@ -112,6 +139,7 @@
           el.addEventListener("mouseleave", event => onhover(event, marker, false));
         }
         new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([marker.lng, marker.lat]).addTo(m);
+        markerElements.set(marker.id, el);
       }
 
       // Re-theme when light/dark mode toggles.
@@ -127,6 +155,8 @@
         destroyed = true;
         observer?.disconnect();
         map?.remove();
+        map = undefined;
+        markerElements.clear();
       },
     };
   }
@@ -153,7 +183,13 @@
     border-radius: 50%;
     border: 2px solid var(--color-one-front);
 
-    &:hover, &:focus {
+    &[aria-current="location"] {
+      z-index: 1;
+      background: var(--color-one-front);
+    }
+
+    &:hover, &:focus, &[data-hover] {
+      z-index: 2;
       background: rgb(from var(--color-two) r g b / 75%);
       border: 2px solid var(--color-two-front);
     }

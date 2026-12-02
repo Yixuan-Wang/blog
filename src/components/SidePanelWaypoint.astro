@@ -18,6 +18,18 @@ const { waypoints } = Astro.props;
   scroll-padding-top: calc(25vh + 2rem);
 }
 
+:global(#md section[data-lat][data-lng] > :is(h2, h3, h4, h5, h6)) {
+  cursor: pointer;
+}
+
+:global(#md section[data-lat][data-lng] > [aria-current="location"]) {
+  color: var(--color-one-front);
+}
+
+:global(#md section[data-lat][data-lng] > [data-hover]) {
+  color: var(--color-two-front);
+}
+
 #side-panel-waypoint {
   height: 25vh;
   position: sticky;
