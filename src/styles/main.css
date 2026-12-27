@@ -167,6 +167,14 @@ html.dark {
   /* neutral-300 */
   --color-muted: 115, 115, 115;
   /* neutral-500 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@supports not ((-webkit-font-smoothing: antialiased) or (-moz-osx-font-smoothing: grayscale)) {
+  html.dark {
+    font-weight: 375;
+  }
 }
 
 html:not(.dark) {
@@ -180,6 +188,16 @@ html:not(.dark) {
 
 body {
   font-family: var(--font-sans);
+  text-autospace: normal;
+}
+
+h1 {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+time {
+  font-variant-numeric: tabular-nums;
 }
 
 input {

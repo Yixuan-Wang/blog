@@ -11,27 +11,38 @@
 }
 
 #md h2 {
-  @apply
-    mt-6
-    font-bold text-3xl
-    break-words
-  ;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 #md h3 {
-  @apply
-    mt-5
-    font-bold text-2xl
-    break-words
-  ;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 #md h4,
 #md h5,
 #md h6 {
-  @apply
-    font-bold text-xl
-  ;
+  margin-top: 1.25rem;
+  margin-bottom: 0.375rem;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  text-wrap: balance;
+}
+
+#md :is(h2, h3, h4, h5) + :is(h3, h4, h5, h6) {
+  margin-top: 1rem;
 }
 
 #md hr {
@@ -93,6 +104,10 @@
 
 #md ol {
   list-style-type: decimal;
+}
+
+#md li {
+  text-wrap: pretty;
 }
 
 #md li + li {
@@ -166,12 +181,12 @@
   ;
 }
 
-#md code {
-  font-size: 0.9em;
+#md :not(pre) > code {
+  font-size: 0.93em;
 }
 
-#md pre code {
-  font-size: 1em;
+html[data-font-post-content="sans"] #md :not(pre) > code {
+  font-size: 0.97em;
 }
 
 #md pre {
@@ -179,6 +194,12 @@
     p-3 rounded-2 max-w-full
     overflow-x-auto
   ;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+#md pre code {
+  font-size: inherit;
 }
 
 #md div.math-display {
@@ -192,9 +213,9 @@
 }
 
 #md p {
-  @apply
-    max-w-full lh-7
-  ;
+  max-width: 100%;
+  line-height: 1.75rem;
+  text-wrap: pretty;
 }
 
 #md aside p {

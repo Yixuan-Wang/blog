@@ -1,28 +1,28 @@
 /*? Typeface Variables */
 html[data-font-post-content="sans"] #md {
   font-family: var(--font-sans);
+  font-size: 0.95rem;
+  letter-spacing: -0.011em;
 }
 
 html[data-font-post-content="serif"] #md {
   font-family: var(--font-serif);
 }
 
-html[data-font-post-heading="sans"] #md :is(h2, h3, h4, h5, h6) {
+html[data-font-post-heading="sans"] #md :is(h2, h3, h4, h5, h6, [role="heading"]) {
   font-family: var(--font-sans);
+  letter-spacing: -0.02em;
 }
 
-html[data-font-post-heading="serif"] #md :is(h2, h3, h4, h5, h6) {
+html[data-font-post-heading="serif"] #md :is(h2, h3, h4, h5, h6, [role="heading"]) {
   font-family: var(--font-serif);
-}
-
-#md aside {
-  font-family: var(--font-sans);
 }
 
 #md pre,
 #md code,
 #md kbd {
   font-family: var(--font-mono);
+  text-autospace: no-autospace;
 }
 
 html[data-font-post-content="sans"] #md :is(i, em) {

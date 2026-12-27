@@ -17,6 +17,7 @@ import Unocss from "unocss/astro";
 import Pagefind from "astro-pagefind";
 
 import Feed from "./src/build/feed";
+import GoogleFonts from "./src/build/plugins/google-fonts";
 import SiteMeta from "./src/build/site-meta";
 import { formatISO } from "date-fns";
 
@@ -69,6 +70,7 @@ export default defineConfig({
         version: process.env.npm_package_version ?? "4",
         buildTimestamp: formatISO(timestamp),
       }),
+      GoogleFonts(),
     ],
     resolve: {
       alias: {

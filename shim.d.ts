@@ -44,3 +44,5 @@ declare module "virtual:feed-config" {
   const feedConfig: import("feed").FeedOptions;
   export default feedConfig;
 }
+
+declare module "virtual:google-fonts.css";

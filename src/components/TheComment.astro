@@ -1,6 +1,5 @@
 <script>
   import { init } from "sodesu-comment";
-  import "sodesu-comment/sodesu-comment.css";
   let baseURL = import.meta.env.BASE_URL;
   let path = window.location.pathname.replace(new RegExp("^" + baseURL), "");
   if (path === "") {
@@ -17,6 +16,10 @@
 </script>
 
 <div id="sodesu"></div>
+
+<style is:global>
+  @import "sodesu-comment/sodesu-comment.css" layer(sodesu);
+</style>
 
 <style>
   #sodesu {
