@@ -1,4 +1,4 @@
-import { createHighlighter, bundledLanguages, type ThemeRegistration } from "shiki/bundle/full";
+import { createHighlighter, bundledLanguages, type Highlighter, type ThemeRegistration } from "shiki/bundle/full";
 
 // @ts-ignore
 const langs = Object.values(import.meta.glob("./languages/*.tmLanguage.json", { query: "?raw", eager: true, import: "default" })).map(JSON.parse);
@@ -55,9 +55,23 @@ const theme: ThemeRegistration = {
   ],
 };
 
-export default async function getMyHighlighter() {
-  return createHighlighter({
+// Cached on globalThis: Vite re-evaluates modules on dev reload, which resets module-level state.
+const cache = globalThis as { __shikiHighlighter?: Promise<Highlighter> };
+
+export default function getMyHighlighter() {
+  cache.__shikiHighlighter ??= createHighlighter({
     themes: [theme],
     langs: [...Object.keys(bundledLanguages).filter(lang => lang !== "mermaid"), ...langs],
+  }).catch((err) => {
+    delete cache.__shikiHighlighter;
+    throw err;
   });
+  return cache.__shikiHighlighter;
 }
+
+// Rebuild only when this module (theme or custom grammars) changes.
+import.meta.hot?.dispose(() => {
+  const highlighter = cache.__shikiHighlighter;
+  delete cache.__shikiHighlighter;
+  highlighter?.then(h => h.dispose(), () => {});
+});

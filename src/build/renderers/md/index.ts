@@ -53,17 +53,6 @@ export function parseFrontmatter(source: string) {
   };
 }
 
-const HIGHLIGHTER = null;
-const loadHighlighter = async () => {
-  if (HIGHLIGHTER) return HIGHLIGHTER;
-  const highlighterInstance = await highlighter();
-  return highlighterInstance;
-};
-const getHighlighter = async () => {
-  return await loadHighlighter();
-}
-
-
 /* [`unified` workflow](https://github.com/unifiedjs/unified#description). */
 const pipeline = {
   parseMarkdown: unified()
@@ -94,7 +83,7 @@ const pipeline = {
       output: "html",
       trust: true,
     })
-    .use(rehypeShikiFromHighlighter, await getHighlighter(), {
+    .use(rehypeShikiFromHighlighter, await highlighter(), {
       theme: "css-variables",
       addLanguageClass: true,
       defaultLanguage: "plaintext",
