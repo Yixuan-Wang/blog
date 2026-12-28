@@ -11,7 +11,8 @@
   import * as maplibregl from "maplibre-gl";
   import { SvelteMap } from "svelte/reactivity";
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url"; // Explictly specify the worker URL for Vite
-  import { PALETTE_STYLE, registerPaletteProperties, resolvePaletteAsRGBA, getStyleSpec } from "./style";
+  import { colorPalette } from "~/stores/color-palette";
+  import { registerPaletteProperties, resolvePaletteAsRGBA, getStyleSpec } from "./style";
   import "maplibre-gl/dist/maplibre-gl.css";
 
   maplibregl.setWorkerUrl(workerUrl);
@@ -90,6 +91,8 @@
     const buildStyle = () => getStyleSpec(resolvePaletteAsRGBA(node), font);
 
     let observer: MutationObserver | undefined;
+    let unsubscribePalette: (() => void) | undefined;
+    let paletteTimer: ReturnType<typeof setTimeout> | undefined;
     let destroyed = false;
 
     // Wait for fonts
@@ -142,17 +145,23 @@
         markerElements.set(marker.id, el);
       }
 
-      // Re-theme when light/dark mode toggles.
+      // Re-theme when light/dark mode toggles or color palette changes.
       observer = new MutationObserver(() => m.setStyle(buildStyle()));
       observer.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ["class"],
+      });
+      unsubscribePalette = colorPalette.listen(() => {
+        clearTimeout(paletteTimer);
+        paletteTimer = setTimeout(() => m.setStyle(buildStyle()), 80);
       });
     });
 
     return {
       destroy() {
         destroyed = true;
+        clearTimeout(paletteTimer);
+        unsubscribePalette?.();
         observer?.disconnect();
         map?.remove();
         map = undefined;
@@ -163,7 +172,7 @@
 </script>
 
 <div class="relative h-full w-full overflow-hidden rounded-2">
-  <div class="h-full w-full text-one geo" style={PALETTE_STYLE} use:createMap></div>
+  <div class="h-full w-full text-one geo" use:createMap></div>
 </div>
 
 <style>

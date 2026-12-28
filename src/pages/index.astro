@@ -5,7 +5,7 @@ import BaseHead from "~/components/BaseHead.astro";
 import { getDataset, getPosts } from "~/logic/dataset";
 import PostInfoFull from "src/components/PostInfoFull.astro";
 
-import ColorPalette from "src/components/ColorPalette.astro";
+import TypesettingBrief from "src/components/TypesettingBrief.astro";
 import FriendList from "src/components/FriendList.astro";
 
 const dataset = await getDataset();
@@ -50,8 +50,8 @@ const timeDesc = await getPosts(latestPosts);
       </span>
     </div>
     <div class="i-mdi-circle-half-full text-one"></div>
-    <div>Palette</div>
-    <ColorPalette />
+    <div>Style</div>
+    <TypesettingBrief />
     <div class="text-one-front i-mdi-account-circle"></div>
     <div class="col-span-2">
       <a class="text-one-front ub transition-lively @hover-text-one" title="Friends" href="#friend">

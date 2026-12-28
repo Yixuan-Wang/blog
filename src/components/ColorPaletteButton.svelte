@@ -1,33 +1,23 @@
 <script lang="ts">
-  import { DEFAULT_COLOR_PALETTE } from "src/logic/color-palette-default";
-  import {
-    colorPalette,
-    type ColorPaletteSetting,
-  } from "src/stores/color-palette";
-  import { generateColorPaletteStyleTag } from "src/logic/color-palette-style-tag";
+  import { colorPalette, type ColorPaletteSetting } from "src/stores/color-palette";
 
-  interface Props {
-    palette?: ColorPaletteSetting;
+  let { palette, title = "Color Palette", children }: {
+    palette: ColorPaletteSetting;
     title?: string;
     children?: any;
-  }
+  } = $props();
 
-  let { palette = DEFAULT_COLOR_PALETTE as ColorPaletteSetting, title = "Color Palette", children }: Props = $props();
+  const swatchL = (l: number) => Math.max(0.45, Math.min(0.82, 0.65 + (l - 0.6) * 0.45));
 
-  function setPalette() {
-    colorPalette.set(palette);
-    const colorPaletteStyleTag = generateColorPaletteStyleTag(palette);
-    document.getElementById("style-color-palette")!.innerHTML =
-      colorPaletteStyleTag;
-  }
-
-  let style: string = $derived(`width:1.125rem;height:1.125rem;border-radius:50%;background:linear-gradient(to right,oklch(65% ${palette.one.c} ${palette.one.h}) 50%,oklch(65% ${palette.two.c} ${palette.two.h}) 0);`);
+  let background = $derived(
+    `linear-gradient(to right, oklch(${swatchL(palette.one.l)} ${palette.one.c} ${palette.one.h}) 50%, oklch(${swatchL(palette.two.l)} ${palette.two.c} ${palette.two.h}) 0)`,
+  );
 </script>
 
-<button class="flex gap-1" {title} onclick={setPalette} aria-label={title}>
+<button class="flex gap-1" {title} onclick={() => colorPalette.set(palette)} aria-label={title}>
   {#if children}
     {@render children()}
   {:else}
-    <div {style}></div>
+    <div class="w-4.5 h-4.5 rounded-full" style:background></div>
   {/if}
 </button>

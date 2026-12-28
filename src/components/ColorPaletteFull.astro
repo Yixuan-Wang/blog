@@ -1,0 +1,28 @@
+---
+import ColorPaletteCard from "src/components/ColorPaletteCard.svelte";
+import ColorPaletteFlip from "src/components/ColorPaletteFlip.svelte";
+import {
+  duotoneColorPalettes,
+  silhouetteColorPalette,
+  spectrumColorPalettes,
+} from "src/logic/color-palette-presets";
+
+const groups = [
+  { label: "Spectrum", palettes: [...spectrumColorPalettes, silhouetteColorPalette] },
+  { label: "Duotone", palettes: duotoneColorPalettes, flip: true },
+];
+---
+
+<div class="flex flex-col gap-4">
+  {groups.map(({ label, palettes, flip }) => (
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between">
+        <div class="text-sm text-muted">{label}</div>
+        {flip && <ColorPaletteFlip client:idle />}
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1">
+        {palettes.map(palette => <ColorPaletteCard client:idle {palette} />)}
+      </div>
+    </div>
+  ))}
+</div>

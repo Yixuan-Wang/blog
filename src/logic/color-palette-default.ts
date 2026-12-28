@@ -1,16 +1,6 @@
-const DEFAULT_COLOR_PALETTE = {
-  one: {
-    mode: "oklch",
-    l: 0.465,
-    c: 0.165,
-    h: 258,
-  },
-  two: {
-    mode: "oklch",
-    l: 0.6967,
-    c: 0.185,
-    h: 237,
-  },
-};
+import type { ColorPaletteSetting } from "src/stores/color-palette";
 
-export { DEFAULT_COLOR_PALETTE };
+export const DEFAULT_COLOR_PALETTE: ColorPaletteSetting = {
+  one: { mode: "oklch", l: 0.4, c: 0.175, h: 245 },
+  two: { mode: "oklch", l: 0.8, c: 0.178, h: 82 },
+};

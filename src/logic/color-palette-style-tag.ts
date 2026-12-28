@@ -6,6 +6,6 @@ export function generateColorPaletteStyleTag(
   const { one, two } = setting;
   return `:root {
   --color-original-one: oklch(${one.l} ${one.c} ${one.h});
-  --color-original-two: oklch(${one.l} ${two.c} ${two.h});
+  --color-original-two: oklch(${two.l} ${two.c} ${two.h});
 }`;
 }

@@ -1,27 +1,24 @@
 import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
 
-const PALETTE_RAW_DEFINITION = {
-  background: "var(--color-one-canvas)",
-  green: "color-mix(in oklab, var(--color-one-canvas), var(--color-two) 5%)",
-  water: "color-mix(in oklab, var(--color-one-canvas), var(--color-one) 30%)",
-  building: "color-mix(in oklab, var(--color-one-canvas), rgb(var(--color-front)) 10%)",
-  roadMinor: "color-mix(in oklab, var(--color-one-canvas), var(--color-one) 14%)",
-  roadMedium: "color-mix(in oklab, var(--color-one-canvas), var(--color-one) 32%)",
-  roadMajor: "color-mix(in oklab, var(--color-one-canvas), var(--color-one) 50%)",
-  rail: "color-mix(in oklab, var(--color-one-canvas), var(--color-two) 32%)",
-  boundary: "color-mix(in oklab, var(--color-one-canvas), rgb(var(--color-front)) 35%)",
-  label: "color-mix(in oklab, var(--color-one-canvas), rgb(var(--color-front)) 88%)",
-  labelMuted: "color-mix(in oklab, var(--color-one-canvas), rgb(var(--color-front)) 64%)",
-  labelWater: "color-mix(in oklab, var(--color-one-front), rgb(var(--color-front)) 25%)",
-  labelRoad: "color-mix(in oklab, var(--color-one-canvas), rgb(var(--color-front)) 64%)",
-} as const;
+type Curve = readonly [l: number, cs: number, cm: number];
 
-export type Palette = Record<keyof typeof PALETTE_RAW_DEFINITION, string>;
+const PALETTE_SPECS = {
+  background: ["one", [97, 0.05, 0.008], [24, 0.1, 0.016]],
+  green: ["two", [92.5, 0.14, 0.022], [28.5, 0.16, 0.025]],
+  water: ["one", [86, 0.28, 0.042], [17, 0.22, 0.035]],
+  building: ["one", [92, 0.08, 0.012], [29, 0.1, 0.016]],
+  roadMinor: ["one", [89, 0.1, 0.016], [33, 0.12, 0.02]],
+  roadMedium: ["one", [80, 0.2, 0.032], [42, 0.22, 0.036]],
+  roadMajor: ["one", [70, 0.32, 0.052], [53, 0.34, 0.056]],
+  rail: ["two", [68, 0.35, 0.055], [55, 0.38, 0.062]],
+  boundary: ["one", [72, 0.12, 0.018], [48, 0.14, 0.022]],
+  label: ["one", [30, 0.2, 0.03], [84, 0.18, 0.028]],
+  labelMuted: ["one", [45, 0.18, 0.026], [69, 0.16, 0.024]],
+  labelWater: ["one", [42, 0.45, 0.068], [72, 0.42, 0.064]],
+  labelRoad: ["one", [48, 0.16, 0.022], [65, 0.14, 0.022]],
+} as const satisfies Record<string, readonly ["one" | "two", Curve, Curve]>;
 
-/** Inline CSS custom property declarations that coerce each palette color to sRGB. */
-export const PALETTE_STYLE = Object.entries(PALETTE_RAW_DEFINITION)
-  .map(([key, expr]) => `--geo-${key}: rgb(from ${expr} r g b / alpha)`)
-  .join("; ");
+export type Palette = Record<keyof typeof PALETTE_SPECS, string>;
 
 let registered = false;
 
@@ -30,7 +27,7 @@ export function registerPaletteProperties() {
   if (registered)
     return;
   registered = true;
-  for (const key of Object.keys(PALETTE_RAW_DEFINITION)) {
+  for (const key of Object.keys(PALETTE_SPECS)) {
     try {
       CSS.registerProperty({
         name: `--geo-${key}`,
@@ -60,9 +57,14 @@ function convertToRGBA(cssColor: string): string {
 
 /** Read computed palette custom properties from `host` as `rgba()` strings for MapLibre. */
 export function resolvePaletteAsRGBA(host: HTMLElement): Palette {
+  const dark = document.documentElement.classList.contains("dark");
+  for (const [key, [src, light, darkCurve]] of Object.entries(PALETTE_SPECS)) {
+    const [l, cs, cm] = dark ? darkCurve : light;
+    host.style.setProperty(`--geo-${key}`, `rgb(from oklch(from var(--color-${src}) ${l}% min(c * ${cs}, ${cm}) h) r g b / alpha)`);
+  }
   const style = getComputedStyle(host);
   const palette = {} as Palette;
-  for (const key of Object.keys(PALETTE_RAW_DEFINITION) as (keyof Palette)[]) {
+  for (const key of Object.keys(PALETTE_SPECS) as (keyof Palette)[]) {
     palette[key] = convertToRGBA(style.getPropertyValue(`--geo-${key}`).trim());
   }
   return palette;

@@ -1,0 +1,23 @@
+---
+import ColorPalette from "src/components/ColorPalette.astro";
+import TypefaceQuickToggle from "src/components/TypefaceQuickToggle.svelte";
+import BaseHover from "src/components/BaseHover.astro";
+---
+
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+  <ColorPalette />
+  <div class="inline-flex items-center gap-2">
+    <TypefaceQuickToggle client:idle />
+    <BaseHover>
+      <a
+        slot="handle"
+        href={`${import.meta.env.BASE_URL}lab/typesetting`}
+        aria-label="More typesetting options"
+        class="inline-flex items-center text-one-front @hover-text-one transition-lively"
+      >
+        <div class="i-mdi-dots-horizontal"></div>
+      </a>
+      <div slot="content" class="tip"><span>More</span></div>
+    </BaseHover>
+  </div>
+</div>

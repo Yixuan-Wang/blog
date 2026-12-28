@@ -125,24 +125,33 @@ body.cloak {
   --font-mono: var(--font-custom-mono, var(--font-default-mono)), var(--font-custom-mono-cjk, var(--font-default-mono-cjk)), monospace;
 }
 
-:root:not(.dark) {
-  --color-one: oklch(from var(--color-original-one) 60% c h);
-  --color-two: oklch(from var(--color-original-two) 60% c h);
-
-  --color-one-front: oklch(from var(--color-one) 55% calc(c * 0.75) h);
-  --color-one-back: oklch(from var(--color-one) 85% calc(c * 0.25) h);
-  --color-two-front: oklch(from var(--color-two) 55% calc(c * 0.75) h);
-  --color-two-back: oklch(from var(--color-two) 85% calc(c * 0.25) h);
+:root, .palette-scope {
+  --color-one: oklch(from var(--color-original-one) clamp(var(--l-min), var(--l-base) + (l - 0.6) * var(--l-scale), var(--l-max)) min(c, 0.22) h);
+  --color-two: oklch(from var(--color-original-two) clamp(var(--l-min), var(--l-base) + (l - 0.6) * var(--l-scale), var(--l-max)) min(c, 0.22) h);
 }
 
-:root.dark {
-  --color-one: oklch(from var(--color-original-one) 75% c h);
-  --color-two: oklch(from var(--color-original-two) 75% c h);
-  
-  --color-one-front: oklch(from var(--color-one) 90% calc(c * 0.75) h);
-  --color-one-back: oklch(from var(--color-one) 25% calc(c * 0.25) h);
-  --color-two-front: oklch(from var(--color-two) 90% calc(c * 0.75) h);
-  --color-two-back: oklch(from var(--color-two) 25% calc(c * 0.25) h);
+:root:not(.dark), :root:not(.dark) .palette-scope {
+  --l-base: 0.6;
+  --l-scale: 0.45;
+  --l-min: 0.48;
+  --l-max: 0.7;
+
+  --color-one-front: oklch(from var(--color-one) clamp(0.38, 0.44 + (l - 0.6) * 0.5, 0.5) min(c * 0.75, 0.12) h);
+  --color-one-back: oklch(from var(--color-one) 88% min(c * 0.22, 0.035) h);
+  --color-two-front: oklch(from var(--color-two) clamp(0.38, 0.44 + (l - 0.6) * 0.5, 0.5) min(c * 0.75, 0.12) h);
+  --color-two-back: oklch(from var(--color-two) 88% min(c * 0.22, 0.035) h);
+}
+
+:root.dark, :root.dark .palette-scope {
+  --l-base: 0.75;
+  --l-scale: 0.35;
+  --l-min: 0.65;
+  --l-max: 0.85;
+
+  --color-one-front: oklch(from var(--color-one) clamp(0.82, 0.87 + (l - 0.75) * 0.45, 0.92) min(c * 0.55, 0.075) h);
+  --color-one-back: oklch(from var(--color-one) 35% min(c * 0.22, 0.035) h);
+  --color-two-front: oklch(from var(--color-two) clamp(0.82, 0.87 + (l - 0.75) * 0.45, 0.92) min(c * 0.55, 0.075) h);
+  --color-two-back: oklch(from var(--color-two) 35% min(c * 0.22, 0.035) h);
 }
 
 :root:not(.dark) {
@@ -182,8 +191,8 @@ html:not(.dark) {
   /* neutral-100 */
   --color-front: 23, 23, 23;
   /* neutral-900 */
-  --color-muted: 163, 163, 163;
-  /* neutral-400 */
+  --color-muted: 115, 115, 115;
+  /* neutral-500 */
 }
 
 body {
@@ -205,7 +214,7 @@ input {
 }
 
 ::selection {
-  background-color: oklch(from var(--color-one-back) l c calc(360 - h) / 75%);
+  background-color: oklch(from var(--color-one-back) l calc(c * 1.8) calc(h + 180) / 80%);
 }
 
 @supports not (selector(::-webkit-scrollbar)) {
@@ -293,28 +302,40 @@ input {
 } */
 
 .shiki {
-  --shiki-foreground: rgb(var(--color-front));
-  --shiki-background: color-mix(in oklab, white, var(--color-one) 12%);
-  --shiki-token-constant: color-mix(in oklab, #666666, var(--color-two) 85%);
-  --shiki-token-string: var(--color-two-front);
-  --shiki-token-string-expression: var(--shiki-token-string);
-  --shiki-token-link: var(--shiki-token-string); 
-  --shiki-token-comment: color-mix(in oklab, #d5d5d5, var(--color-one-front) 50%);
-  --shiki-token-keyword: color-mix(in oklab, #666666, var(--color-two) 85%);
-  --shiki-token-parameter: color-mix(in oklab, #262626, var(--color-one-front) 75%);
-  --shiki-token-function: var(--color-one-front);
-  --shiki-token-punctuation: rgb(var(--color-front));
+  --shiki-background: oklch(from var(--color-one) 97.6% min(c * 0.04, 0.006) h);
+  --shiki-foreground: oklch(from var(--color-one) 28% min(c * 0.14, 0.022) h);
+
+  --shiki-token-function: oklch(from var(--color-one) clamp(0.41, 0.45 + (l - 0.6) * 0.45, 0.51) min(c * 0.95, 0.165) h);
+  --shiki-token-keyword: oklch(from var(--color-one) clamp(0.46, 0.52 + (l - 0.6) * 0.45, 0.57) min(c, 0.175) h);
+  --shiki-token-parameter: oklch(from var(--color-one) clamp(0.45, 0.5 + (l - 0.6) * 0.45, 0.55) min(c * 0.6, 0.105) h);
+  --shiki-token-punctuation: oklch(from var(--color-one) 58% min(c * 0.25, 0.042) h);
+  --shiki-token-comment: oklch(from var(--color-one) 64% min(c * 0.2, 0.032) h);
+
+  --shiki-token-string-expression: oklch(from var(--color-two) clamp(0.45, 0.5 + (l - 0.6) * 0.5, 0.56) min(c, 0.175) h);
+  --shiki-token-constant: oklch(from var(--color-two) clamp(0.41, 0.44 + (l - 0.6) * 0.5, 0.5) min(c * 0.92, 0.155) h);
+  --shiki-token-string: oklch(from var(--color-two) clamp(0.5, 0.56 + (l - 0.6) * 0.5, 0.6) min(c * 0.72, 0.125) h);
+  --shiki-token-link: var(--shiki-token-constant);
+
+  --shiki-token-inserted: color-mix(in oklab, oklch(49% 0.145 148), var(--shiki-token-keyword) 12%);
+  --shiki-token-deleted: color-mix(in oklab, oklch(49% 0.16 24), var(--shiki-token-keyword) 12%);
+  --shiki-token-changed: color-mix(in oklab, oklch(51% 0.14 78), var(--shiki-token-keyword) 12%);
 }
 
 :root.dark .shiki {
-  --shiki-background: color-mix(in oklab, black, var(--color-one) 25%);
-  --shiki-token-constant: var(--color-two);
-  --shiki-token-string: var(--color-two-front);
-  --shiki-token-string-expression: var(--shiki-token-string);
-  --shiki-token-link: var(--shiki-token-string); 
-  --shiki-token-comment: color-mix(in oklab, #262626, var(--color-one-front) 50%);
-  --shiki-token-keyword: var(--color-two); 
-  --shiki-token-parameter: color-mix(in oklab, #a3a3a3, var(--color-one-front) 50%);
-  --shiki-token-function: var(--color-one-front);
-  --shiki-token-punctuation: rgb(var(--color-front));
+  --shiki-background: oklch(from var(--color-one) 21.5% min(c * 0.12, 0.02) h);
+  --shiki-foreground: oklch(from var(--color-one) 74% min(c * 0.16, 0.025) h);
+
+  --shiki-token-function: oklch(from var(--color-one) clamp(0.89, 0.93 + (l - 0.75) * 0.35, 0.96) min(c * 0.22, 0.032) h);
+  --shiki-token-keyword: oklch(from var(--color-one) clamp(0.75, 0.81 + (l - 0.75) * 0.45, 0.86) min(c * 0.8, 0.108) h);
+  --shiki-token-parameter: oklch(from var(--color-one) clamp(0.65, 0.69 + (l - 0.75) * 0.45, 0.74) min(c * 0.65, 0.108) h);
+  --shiki-token-punctuation: oklch(from var(--color-one) 56% min(c * 0.24, 0.038) h);
+  --shiki-token-comment: oklch(from var(--color-one) 49% min(c * 0.18, 0.03) h);
+
+  --shiki-token-string-expression: oklch(from var(--color-two) clamp(0.82, 0.87 + (l - 0.75) * 0.45, 0.92) min(c * 0.6, 0.078) h);
+  --shiki-token-constant: oklch(from var(--color-two) clamp(0.72, 0.77 + (l - 0.75) * 0.45, 0.83) min(c * 0.88, 0.128) h);
+  --shiki-token-string: oklch(from var(--color-two) clamp(0.65, 0.7 + (l - 0.75) * 0.45, 0.76) min(c * 0.62, 0.095) h);
+
+  --shiki-token-inserted: color-mix(in oklab, oklch(81% 0.105 148), var(--shiki-token-keyword) 14%);
+  --shiki-token-deleted: color-mix(in oklab, oklch(79% 0.115 22), var(--shiki-token-keyword) 14%);
+  --shiki-token-changed: color-mix(in oklab, oklch(83% 0.105 78), var(--shiki-token-keyword) 14%);
 }

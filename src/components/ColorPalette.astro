@@ -1,155 +1,37 @@
 ---
 import ColorPaletteButton from "src/components/ColorPaletteButton.svelte";
 import BaseHover from "src/components/BaseHover.astro";
-import type { ColorPaletteSetting } from "src/stores/color-palette";
-import { DEFAULT_COLOR_PALETTE } from "src/logic/color-palette-default";
+import {
+  spectrumColorPalettes,
+  silhouetteColorPalette,
+} from "src/logic/color-palette-presets";
 
-interface PrebuildColorPalette extends ColorPaletteSetting {
-  name: string;
-}
-
-const prebuiltColorPalettes: PrebuildColorPalette[] = [
-  {
-    name: "Flame",
-    one: {
-      mode: "oklch",
-      l: 0.6100,
-      c: 0.115,
-      h: 23.81,
-    },
-    two: {
-      mode: "oklch",
-      l: 0.6926,
-      c: 0.2228,
-      h: 18.16,
-    },
-  },
-  {
-    name: "Honey",
-    one: {
-      mode: "oklch",
-      l: 0.7701,
-      c: 0.150,
-      h: 57.10,
-    },
-    two: {
-      mode: "oklch",
-      l: 0.8222,
-      c: 0.269,
-      h: 80.91,
-    },
-  },
-  {
-    name: "Chloroplast",
-    one: {
-      mode: "oklch",
-      l: 0.5676,
-      c: 0.138,
-      h: 148.33,
-    },
-    two: {
-      mode: "oklch",
-      l: 0.6626,
-      c: 0.163,
-      h: 170.23,
-    },
-  },
-  {
-    name: "Ocean",
-    ...(DEFAULT_COLOR_PALETTE as ColorPaletteSetting),
-  },
-  {
-    name: "Dream",
-    one: {
-      mode: "oklch",
-      l: 0.3875,
-      c: 0.159,
-      h: 273.84,
-    },
-    two: {
-      mode: "oklch",
-      l: 0.6138,
-      c: 0.189,
-      h: 296.66,
-    },
-  },
-  {
-    name: "Rock",
-    one: {
-        mode: "oklch",
-        l: 0.5120,
-        c: 0.056,
-        h: 220.00,
-    },
-    two: {
-        mode: "oklch",
-        l: 0.5500,
-        c: 0.065,
-        h: 160,
-    },
-  },
-];
-
-const sihouetteColorPalette: PrebuildColorPalette = {
-  name: "Sihouette",
-  one: {
-    mode: "oklch",
-    l: 0.3211,
-    c: 0.0,
-    h: 0.00,
-  },
-  two: {
-    mode: "oklch",
-    l: 0.8975,
-    c: 0.0,
-    h: 0.00,
-  },
-};
+const palettes = [...spectrumColorPalettes, silhouetteColorPalette];
 ---
 
-<div class="py-1 flex flex-row flex-wrap gap-2 items-center">
-  {
-    prebuiltColorPalettes.map((color, index) => (
-      <BaseHover>
-        <ColorPaletteButton
-          slot="handle"
-          client:idle
-          palette={color}
-          title={color.name}
-        />
-        <div
-          slot="content"
-          class="px-1.5 py-1 rounded text-sm"
-          style={{
-            '--color': `oklch(60% ${color.one.c} ${color.one.h})`,
-            color: "oklch(from var(--color) 90% calc(c * 0.75) h)",
-            "background-color": "oklch(from var(--color) 45% calc(c * 0.45) h)",
-          }}
-        >
-          <span>{color.name}</span>
-        </div>
-      </BaseHover>
-    ))
-  }
-  <BaseHover>
-    <ColorPaletteButton
-      slot="handle"
-      client:idle
-      palette={sihouetteColorPalette}
-      title={sihouetteColorPalette.name}
-    >
-      <div style="width: 1.125rem; height: 1.125rem; border-radius: 50%; background: linear-gradient(to right, #333333 50%, #DDDDDD 0);"></div>
-    </ColorPaletteButton>
-    <div
-      slot="content"
-      class="px-1.5 py-1 rounded text-sm"
-      style={{
-        '--color': `oklch(60% ${sihouetteColorPalette.one.c} ${sihouetteColorPalette.one.h})`,
-        color: "oklch(from var(--color) 90% calc(c * 0.75) h)",
-        "background-color": "oklch(from var(--color) 45% calc(c * 0.45) h)",
-      }}
-    >
-      <span>{sihouetteColorPalette.name}</span>
-    </div>
-  </BaseHover>
+<div class="py-1 flex flex-wrap gap-2 items-center">
+  {palettes.map(color => (
+    <BaseHover>
+      <ColorPaletteButton slot="handle" client:idle palette={color} title={color.name}>
+        {color === silhouetteColorPalette && (
+          <div
+            class="w-4.5 h-4.5 rounded-full"
+            style="background: linear-gradient(to right, #333 50%, #ddd 0);"
+          />
+        )}
+      </ColorPaletteButton>
+      <div
+        slot="content"
+        class="px-1.5 py-1 rounded text-sm"
+        style={{
+          "--color": `oklch(${color.one.l} ${color.one.c} ${color.one.h})`,
+          color: "oklch(from var(--color) 90% min(c * 0.55, 0.075) h)",
+          "background-color":
+            "oklch(from var(--color) clamp(0.38, 0.45 + (l - 0.6) * 0.25, 0.52) min(c * 0.45, 0.075) h)",
+        }}
+      >
+        <span>{color.name}</span>
+      </div>
+    </BaseHover>
+  ))}
 </div>
