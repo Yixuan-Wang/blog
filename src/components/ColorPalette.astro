@@ -12,14 +12,16 @@ const palettes = [...spectrumColorPalettes, silhouetteColorPalette];
 <div class="py-1 flex flex-wrap gap-2 items-center">
   {palettes.map(color => (
     <BaseHover>
-      <ColorPaletteButton slot="handle" client:idle palette={color} title={color.name}>
-        {color === silhouetteColorPalette && (
+      {color === silhouetteColorPalette ? (
+        <ColorPaletteButton slot="handle" client:idle palette={color} title={color.name}>
           <div
             class="w-4.5 h-4.5 rounded-full"
             style="background: linear-gradient(to right, #333 50%, #ddd 0);"
           />
-        )}
-      </ColorPaletteButton>
+        </ColorPaletteButton>
+      ) : (
+        <ColorPaletteButton slot="handle" client:idle palette={color} title={color.name} />
+      )}
       <div
         slot="content"
         class="px-1.5 py-1 rounded text-sm"

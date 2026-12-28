@@ -18,6 +18,6 @@
   {#if children}
     {@render children()}
   {:else}
-    <div class="w-4.5 h-4.5 rounded-full" style:background></div>
+    <div class="w-4.5 h-4.5 rounded-full" style="background: {background}"></div>
   {/if}
 </button>
