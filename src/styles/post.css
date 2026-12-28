@@ -207,6 +207,10 @@ html[data-font-post-content="sans"] #md :not(pre) > code {
     overflow-x-auto;
 }
 
+#md .katex {
+  letter-spacing: normal;
+}
+
 #md div.math-display > span.katex-display {
   @apply
     my-1 mx-0;
